@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEN AI TRADER</title>
+<style>
+body{background:#071426;color:white;font-family:Arial;padding:20px}
+h1{color:#d6b36a;text-align:center}
+.card{background:#102641;padding:18px;border-radius:15px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;box-sizing:border-box}
+input,select{background:#071426;color:white;border:1px solid #456}
+button{background:#d6b36a;color:#071426;font-weight:bold;border:0}
+.result{font-size:25px;font-weight:bold;text-align:center}
+small{color:#aabbd0}
+</style>
+</head>
+<body>
+<h1>ZEN AI TRADER</h1>
+<p style="text-align:center">AI MARKET SIGNAL DASHBOARD</p>
+
+<div class="card">
+<h3>Select Market</h3>
+<select id="market">
+<option>NSE India</option>
+<option>Crypto</option>
+</select>
+
+<h3>Trading Symbol</h3>
+<input id="symbol" value="NIFTY 50">
+
+<h3>Current Price</h3>
+<input id="price" type="number" placeholder="Enter price">
+
+<h3>EMA 20</h3>
+<input id="ema20" type="number" placeholder="Enter EMA 20">
+
+<h3>EMA 50</h3>
+<input id="ema50" type="number" placeholder="Enter EMA 50">
+
+<h3>RSI</h3>
+<input id="rsi" type="number" placeholder="Enter RSI">
+
+<button onclick="analyse()">ANALYSE MARKET</button>
+</div>
+
+<div class="card">
+<h2 style="color:#d6b36a">AI SIGNAL</h2>
+<div class="result" id="signal">WAIT</div>
+<p id="details">Enter market data to analyse.</p>
+<p id="entry"></p>
+<p id="stop"></p>
+<p id="target"></p>
+</div>
+
+<p style="text-align:center;color:#aabbd0">
+ZEN AI TRADER v1.0<br>
+Signals only · No automatic trading
+</p>
+
+<script>
+function analyse(){
+let p=Number(document.getElementById('price').value);
+let a=Number(document.getElementById('ema20').value);
+let b=Number(document.getElementById('ema50').value);
+let r=Number(document.getElementById('rsi').value);
+
+if(!p||!a||!b||!Number.isFinite(r)||r<0||r>100){
+alert("Enter valid market values");
+return;
+}
+
+let score=0;
+if(p>a)score++;
+if(a>b)score++;
+if(r>50&&r<70)score++;
+if(p<a)score--;
+if(a<b)score--;
+if(r<45)score--;
+
+let signal=score>=2?"BUY":score<=-2?"SELL":"WAIT";
+document.getElementById('signal').innerText=signal;
+document.getElementById('details').innerText=
+"Market: "+document.getElementById('market').value+
+" | Symbol: "+document.getElementById('symbol').value+
+" | Rule score: "+score;
+
+let sl=signal==="SELL"?p*1.01:p*0.99;
+let target=signal==="SELL"?p*0.98:p*1.02;
+
+document.getElementById('entry').innerText="Entry reference: "+p;
+document.getElementById('stop').innerText="Stop loss: "+sl.toFixed(2);
+document.getElementById('target').innerText="Target: "+target.toFixed(2);
+}
+</script>
+</body>
+</html>
