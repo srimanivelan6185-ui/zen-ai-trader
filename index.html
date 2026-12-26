@@ -3,114 +3,84 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZEN AI TRADER</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:18px;background:#071426;color:white;font-family:Arial}
 h1{text-align:center;color:#d6b36a}
-.sub{text-align:center;color:#aabbcc}
-.card{background:#102641;padding:18px;border-radius:14px;margin:15px 0}
+.sub{text-align:center;color:#aaa}
+.card{background:#102641;padding:18px;border-radius:14px;margin:16px 0}
 label{display:block;margin:12px 0 6px}
-input,select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #44566a;font-size:16px}
-input,select{background:#071426;color:white}
-button{background:#d6b36a;color:#071426;font-weight:bold;border:0;margin-top:15px}
-.result{text-align:center;font-size:26px;font-weight:bold;padding:18px}
-small{color:#aabbcc}
-.footer{text-align:center;color:#aabbcc;font-size:12px;margin:20px}
+input,select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #456;color:white;background:#071426}
+button{background:#d6b36a;color:#071426;font-weight:bold;margin-top:15px}
+.result{text-align:center;font-size:24px;font-weight:bold;padding:15px}
+small{color:#aaa}
 </style>
 </head>
 <body>
-
 <h1>ZEN AI TRADER</h1>
-<p class="sub">MARKET SIGNAL DASHBOARD</p>
+<p class="sub">SMART MARKET SIGNAL DASHBOARD</p>
 
 <div class="card">
 <h3>Market Analysis</h3>
-
 <label>Market</label>
 <select id="market">
 <option>NSE India</option>
 <option>Crypto</option>
 </select>
-
 <label>Trading Symbol</label>
 <input id="symbol" value="NIFTY 50">
-
 <label>Current Price</label>
 <input id="price" type="number" placeholder="Enter price">
-
 <label>EMA 20</label>
 <input id="ema20" type="number" placeholder="Enter EMA 20">
-
 <label>EMA 50</label>
 <input id="ema50" type="number" placeholder="Enter EMA 50">
-
-<label>RSI (0–100)</label>
+<label>RSI (0-100)</label>
 <input id="rsi" type="number" placeholder="Enter RSI">
-
 <button onclick="analyse()">ANALYSE MARKET</button>
 </div>
 
 <div class="card">
-<h3 style="color:#d6b36a">AI SIGNAL</h3>
-<div class="result" id="signal">WAIT</div>
+<h3>AI SIGNAL</h3>
+<div class="result" id="signal">WAITING</div>
 <p id="details">Enter market data to analyse.</p>
 <p id="entry"></p>
 <p id="stop"></p>
 <p id="target"></p>
 </div>
 
-<div class="footer">
-ZEN AI TRADER v2.0<br>
-Signals only • No automatic trading<br>
-Manual data mode • Not financial advice
+<div class="card">
+<h3>Platform Connections</h3>
+<p>Groww: <span>Not connected</span></p>
+<p>Delta Exchange: <span>Not connected</span></p>
+<small>Read-only integration planned. No automatic trading.</small>
 </div>
+
+<p class="sub">ZEN AI TRADER V2.0<br>Manual data mode · Not financial advice</p>
 
 <script>
 function analyse(){
-let p=Number(document.getElementById("price").value);
-let a=Number(document.getElementById("ema20").value);
-let b=Number(document.getElementById("ema50").value);
-let r=Number(document.getElementById("rsi").value);
-let symbol=document.getElementById("symbol").value;
-
-if(!symbol.trim() || !p || !a || !b ||
-!Number.isFinite(r) || r<0 || r>100){
-alert("Please enter valid market data.");
+const p=Number(document.getElementById("price").value);
+const e20=Number(document.getElementById("ema20").value);
+const e50=Number(document.getElementById("ema50").value);
+const r=Number(document.getElementById("rsi").value);
+const s=document.getElementById("signal");
+if(!p||!e20||!e50||!Number.isFinite(r)||r<0||r>100){
+s.textContent="WAIT";
+document.getElementById("details").textContent="Enter valid price, EMA and RSI values.";
 return;
 }
-
-let score=0;
-if(p>a)score++;
-else score--;
-if(a>b)score++;
-else score--;
-if(r>50 && r<70)score++;
-if(r<30)score--;
-if(r>70)score--;
-
-let signal="WAIT";
-if(score>=2)signal="BUY";
-if(score<=-2)signal="SELL";
-
-document.getElementById("signal").innerText=signal;
-document.getElementById("details").innerText=
-symbol+" | Signal score: "+score;
-
-if(signal==="BUY"){
-document.getElementById("entry").innerText="Reference entry: "+p;
-document.getElementById("stop").innerText="Illustrative stop loss: "+(p*0.98).toFixed(2);
-document.getElementById("target").innerText="Illustrative target: "+(p*1.04).toFixed(2);
-}else if(signal==="SELL"){
-document.getElementById("entry").innerText="Reference price: "+p;
-document.getElementById("stop").innerText="Illustrative stop: "+(p*1.02).toFixed(2);
-document.getElementById("target").innerText="Illustrative target: "+(p*0.96).toFixed(2);
-}else{
-document.getElementById("entry").innerText="";
-document.getElementById("stop").innerText="";
-document.getElementById("target").innerText="";
-}
+let result="WAIT";
+if(p>e20&&e20>e50&&r>=50&&r<70)result="BUY";
+else if(p<e20&&e20<e50&&r<=50&&r>30)result="SELL";
+s.textContent=result;
+document.getElementById("details").textContent=
+result==="WAIT"?"No clear trend. Wait for confirmation.":"Trend conditions matched. Verify before any trade.";
+document.getElementById("entry").textContent="Price: "+p;
+document.getElementById("stop").textContent="Illustrative stop: "+(result==="BUY"?(p*0.99).toFixed(2):(p*1.01).toFixed(2));
+document.getElementById("target").textContent="Illustrative target: "+(result==="BUY"?(p*1.02).toFixed(2):(p*0.98).toFixed(2));
 }
 </script>
 </body>
